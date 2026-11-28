@@ -4,6 +4,7 @@ import time
 from dnslib import QTYPE, RCODE, DNSRecord
 
 import blocklist
+import cache
 import config
 import logger
 import resolver
@@ -22,9 +23,13 @@ def handle_query(data):
     qtype = QTYPE.get(req.q.qtype, str(req.q.qtype))
     if blocklist.is_blocked(domain):
         return make_reply(req, RCODE.NXDOMAIN), "BLOCKED", domain, qtype
+    cached = cache.get(domain, qtype)
+    if cached is not None:
+        return data[:2] + cached[2:], "CACHED", domain, qtype
     reply_data = resolver.forward(data)
     if reply_data is None:
         return make_reply(req, RCODE.SERVFAIL), "FAILED", domain, qtype
+    cache.put(domain, qtype, reply_data)
     return reply_data, "FORWARDED", domain, qtype
 
 
