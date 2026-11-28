@@ -39,3 +39,7 @@ def test_setup_writes_file(tmp_path):
     content = (tmp_path / "queries.log").read_text(encoding="utf-8")
     assert "ads.test" in content
     assert "BLOCKED" in content
+
+def test_suspicious_domains_are_counted():
+    logger.log_suspicious("1.2.3.4", "weird.example.com")
+    assert logger.get_stats()["suspicious"] == [("weird.example.com", 1)]

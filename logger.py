@@ -13,6 +13,7 @@ _lock = threading.Lock()
 _stats = Counter()
 _blocked_domains = Counter()
 _clients = Counter()
+_suspicious = Counter()
 
 def setup(log_dir="logs"):
     """Porneste scrierea in fisierul: logs/queries.log"""
@@ -39,6 +40,11 @@ def log_query(ip, domain, qtype, action, ms):
         if action == "BLOCKED":
             _blocked_domains[domain] += 1
 
+def log_suspicious(ip, domain):
+    _logger.warning("SUSPICIOUS %s %s", ip, domain)
+    with _lock:
+        _suspicious[domain] += 1
+
 def get_stats():
     with _lock:
         return {
@@ -46,6 +52,7 @@ def get_stats():
             "by_action": dict(_stats),
             "top_blocked": _blocked_domains.most_common(10),
             "top_clients": _clients.most_common(10),
+            "suspicious": _suspicious.most_common(10),
         }
 
 def  reset():
@@ -53,3 +60,4 @@ def  reset():
         _stats.clear()
         _blocked_domains.clear()
         _clients.clear()
+        _suspicious.clear()
