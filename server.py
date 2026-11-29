@@ -8,6 +8,7 @@ import cache
 import config
 import logger
 import resolver
+import security
 
 
 def make_reply(req, rcode):
@@ -33,10 +34,8 @@ def handle_query(data):
     return reply_data, "FORWARDED", domain, qtype
 
 
-logger.setup()
-
-
 def main():
+    logger.setup()
     count = blocklist.load(config.BLOCKLIST_PATH)
     print(f"Blocklist: {count} domenii")
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -48,12 +47,19 @@ def main():
             data, client = sock.recvfrom(4096)
         except TimeoutError:
             continue
+        ip = client[0]
+        if not security.allow_client(ip):
+            logger.log_query(ip, "-", "-", "RATE_LIMITED", 0.0)
+            continue
         start = time.perf_counter()
         try:
             reply_data, action, domain, qtype = handle_query(data)
             sock.sendto(reply_data, client)
             ms = (time.perf_counter() - start) * 1000
-            logger.log_query(client[0], domain, qtype, action, ms)
+            print(f"{ip} {qtype} {domain} {action} {ms:.1f}ms")
+            logger.log_query(ip, domain, qtype, action, ms)
+            if security.is_suspicious(domain):
+                logger.log_suspicious(ip, domain)
         except Exception as e:  # noqa: BLE001
             print("Eroare:", e)
 
