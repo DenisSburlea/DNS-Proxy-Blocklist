@@ -1,4 +1,5 @@
 import math
+import threading
 import time
 from collections import Counter, deque
 
@@ -12,6 +13,7 @@ ENTROPY_MIN_LEN = 20 #lungimea minima a unei etichete pentru a calcula entropia
 ENTROPY_LIMIT = 3.5 # limita de entropie
 
 _hits = {} #ip -> momentele cererilor din ultimul minut
+_lock = threading.Lock()
 
 def _cleanup(now):
     """Sterge clientii care nu au mai trimis nimic in ultima fereastra"""
@@ -21,16 +23,17 @@ def _cleanup(now):
 
 def allow_client(ip):
     """True daca clientul mai are voie sa trimita o cerere"""
-    now = time.monotonic()
-    hits = _hits.setdefault(ip, deque())
-    while hits and now - hits[0] > WINDOW:
-        hits.popleft()
-    if len(hits) >= config.RATE_LIMIT:
-        return False
-    hits.append(now)
-    if len(_hits) > MAX_CLIENTS:
-        _cleanup(now)
-    return True
+    with _lock:
+        now = time.monotonic()
+        hits = _hits.setdefault(ip, deque())
+        while hits and now - hits[0] > WINDOW:
+            hits.popleft()
+        if len(hits) >= config.RATE_LIMIT:
+            return False
+        hits.append(now)
+        if len(_hits) > MAX_CLIENTS:
+            _cleanup(now)
+        return True
 
 def entropy(text):
     """Entropie Shannon: Cat de aleatoare este o secventa de caractere"""
@@ -54,4 +57,5 @@ def is_suspicious(domain):
     return False
 
 def reset():
-    _hits.clear()
+    with _lock:
+        _hits.clear()
