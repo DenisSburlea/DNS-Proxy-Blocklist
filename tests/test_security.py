@@ -1,3 +1,4 @@
+import threading
 from types import SimpleNamespace
 
 import pytest
@@ -71,3 +72,20 @@ def test_very_long_domain_is_suspicious():
 
 def test_case_and_trailing_dot_are_ignored():
     assert security.is_suspicious("Q8X2K9Z1M4V7B3N6C5D0.Tunnel.Example.com.") is True
+
+def test_rate_limit_is_exact_under_threads(monkeypatch):
+    fake_clock(monkeypatch)
+    monkeypatch.setattr(config, "RATE_LIMIT", 100)
+    results = []
+
+    def worker():
+        for _ in range(50):
+            results.append(security.allow_client("1.1.1.1"))
+
+    threads = [threading.Thread(target=worker) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert results.count(True) == 100
+    assert results.count(False) == 300
