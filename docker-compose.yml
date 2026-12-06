@@ -7,5 +7,6 @@ services:
       TZ: "Europe/Bucharest"
     ports:
       - "127.0.0.1:5300:53/udp"
+      - "127.0.0.1:5300:53/tcp"
     volumes:
       - ./logs:/app/logs
