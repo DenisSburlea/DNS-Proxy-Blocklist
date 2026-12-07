@@ -1,12 +1,14 @@
 """Cache cu TTL pentru răspunsurile DNS."""
 
+import threading
 import time
 
 from dnslib import RCODE, DNSRecord
 
 import config
 
-_cache = {}  # (domeniu, tip) -> (moment_expirare, răspuns)
+_cache = {}
+_lock = threading.RLock()  # (domeniu, tip) -> (moment_expirare, răspuns)
 
 
 def _min_ttl(response):
@@ -36,27 +38,31 @@ def put(domain, qtype, response, ttl=None):
     if not ttl or ttl <= 0:
         return False
     ttl = min(ttl, config.CACHE_MAX_TTL)
-    if len(_cache) >= config.CACHE_MAX_ENTRIES:
-        _evict()
-    _cache[(domain, qtype)] = (time.monotonic() + ttl, response)
+    with _lock:
+        if len(_cache) >= config.CACHE_MAX_ENTRIES:
+            _evict()
+        _cache[(domain, qtype)] = (time.monotonic() + ttl, response)
     return True
 
 
 def get(domain, qtype):
     """Întoarce răspunsul salvat (bytes) sau None dacă lipsește sau a expirat."""
-    entry = _cache.get((domain, qtype))
-    if entry is None:
-        return None
-    expires, response = entry
-    if time.monotonic() >= expires:
-        del _cache[(domain, qtype)]
-        return None
-    return response
+    with _lock:
+        entry = _cache.get((domain, qtype))
+        if entry is None:
+            return None
+        expires, response = entry
+        if time.monotonic() >= expires:
+            del _cache[(domain, qtype)]
+            return None
+        return response
 
 
 def clear():
-    _cache.clear()
+    with _lock:
+        _cache.clear()
 
 
 def size():
-    return len(_cache)
+    with _lock:
+        return len(_cache)

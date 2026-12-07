@@ -1,3 +1,4 @@
+import threading
 from types import SimpleNamespace
 
 from dnslib import RCODE, RR, A, DNSRecord
@@ -83,3 +84,24 @@ def test_cache_is_bounded(monkeypatch):
     assert cache.size() == 2
     assert cache.get("a.test", "A") is None
     assert cache.get("c.test", "A") == b"3"
+
+
+def test_concurrent_access_is_safe(monkeypatch):
+    monkeypatch.setattr(config, "CACHE_MAX_ENTRIES", 50)
+    errors = []
+
+    def worker(n):
+        try:
+            for i in range(500):
+                cache.put(f"d{n}-{i % 80}.test", "A", b"x", ttl=60)
+                cache.get(f"d{n}-{(i + 1) % 80}.test", "A")
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    threads = [threading.Thread(target=worker, args=(n,)) for n in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    assert cache.size() <= 50
