@@ -27,6 +27,20 @@ def load(path):
                 _blocked.add(domain)
     return len(_blocked)
 
+def load_whitelist(path):
+    """Citește un fișier cu un domeniu pe linie. Fișier lipsă = whitelist gol.
+    Întoarce numărul de domenii încărcate."""
+    whitelist.clear()
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                domain = _normalize(line.split("#", 1)[0])
+                if domain:
+                    whitelist.add(domain)
+    except FileNotFoundError:
+        pass
+    return len(whitelist)
+
 def _candidates(domain):
     """x.y.ads.com -> x.y.ads.com, y.ads.com, ads.com, com"""
     labels = domain.split(".")

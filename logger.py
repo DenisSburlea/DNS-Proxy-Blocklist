@@ -15,6 +15,16 @@ _blocked_domains = Counter()
 _clients = Counter()
 _suspicious = Counter()
 
+def safe(text):
+    """Face un text sigur pentru log: fără spații, linii noi sau caractere de control."""
+    text = str(text)[:255]
+    return "".join(
+        c
+        if "!" <= c <= "~"
+        else (f"\\x{ord(c):02x}" if ord(c) < 256 else f"\\u{ord(c):04x}")
+        for c in text
+    )
+
 def setup(log_dir="logs"):
     """Porneste scrierea in fisierul: logs/queries.log"""
     os.makedirs(log_dir, exist_ok=True)
@@ -32,7 +42,8 @@ def close():
 
 def log_query(ip, domain, qtype, action, ms):
     if action not in ACTIONS:
-        raise ValueError(f"actiune necunoscuta: {action}")
+        raise ValueError(f"action necunoscut: {action}")
+    ip, domain, qtype = safe(ip), safe(domain), safe(qtype)
     _logger.info("%s %s %s %s %.1fms", ip, qtype, domain, action, ms)
     with _lock:
         _stats[action] += 1
@@ -40,7 +51,9 @@ def log_query(ip, domain, qtype, action, ms):
         if action == "BLOCKED":
             _blocked_domains[domain] += 1
 
+
 def log_suspicious(ip, domain):
+    ip, domain = safe(ip), safe(domain)
     _logger.warning("SUSPICIOUS %s %s", ip, domain)
     with _lock:
         _suspicious[domain] += 1
