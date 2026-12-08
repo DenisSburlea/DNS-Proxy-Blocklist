@@ -8,10 +8,10 @@ from dnslib import QTYPE, RCODE, DNSRecord
 import blocklist
 import cache
 import config
+import dashboard
 import logger
 import resolver
 import security
-import dashboard
 
 
 def make_reply(req, rcode):
