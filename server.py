@@ -8,6 +8,7 @@ from dnslib import QTYPE, RCODE, DNSRecord
 import blocklist
 import cache
 import config
+import dashboard
 import logger
 import resolver
 import security
@@ -148,6 +149,8 @@ def serve_tcp(srv):
 
 def main():
     logger.setup()
+    dashboard.start()
+    print(f"Pagina e pe http://{config.DASHBOARD_HOST}:{config.DASHBOARD_PORT}")
     count = blocklist.load(config.BLOCKLIST_PATH)
     allowed = blocklist.load_whitelist(config.WHITELIST_PATH)
     print(f"Blocklist: {count} domenii, whitelist: {allowed}")
