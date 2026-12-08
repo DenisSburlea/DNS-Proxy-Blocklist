@@ -36,7 +36,7 @@ def render_page(stats):
             "<meta http-equiv='refresh' content='5'>",
             f"<title>Proxy DNS</title><style>{STYLE}</style></head><body>",
             "<h1>Proxy DNS cu blocklist</h1>",
-            f"<p>Total interogări: <b>{int(stats['total'])}</b> &middot; "
+            f"<p>Total interogări: <b>{int(stats['total'])}</b> &middot; ",
             f"rata de cache: <b>{rate}</b></p>",
             _table("Pe acțiuni", "Acțiune", sorted(actions.items())),
             _table("Top domenii blocate", "Domeniu", stats["top_blocked"]),

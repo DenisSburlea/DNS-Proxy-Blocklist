@@ -2,8 +2,9 @@ import http.client
 import json
 
 import config
-import logger
 import dashboard
+import logger
+
 
 def setup_function():
     logger.reset()
@@ -19,7 +20,7 @@ def fetch(port, path, method="GET"):
 def sample_stats():
     return {
         "total": 4,
-        "by_action": {"BLOCKED": 2, "CACHED": 1, "FORWARD": 1},
+        "by_action": {"BLOCKED": 2, "CACHED": 1, "FORWARDED": 1},
         "top_blocked": [("ads.test", 2)],
         "top_clients": [("1.1.1.1", 4)],
         "suspiciosus": [],
@@ -27,7 +28,7 @@ def sample_stats():
 
 def test_render_contains_numbers():
     page = dashboard.render_page(sample_stats())
-    assert "Total inteogari: <b>4</b>" in page
+    assert "Total interogări: <b>4</b>" in page
     assert "ads.test" in page
     assert "50%" in page
 
