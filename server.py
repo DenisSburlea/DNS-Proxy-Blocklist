@@ -50,7 +50,7 @@ def answer(data, ip):
     try:
         reply_data, action, domain, qtype = handle_query(data)
         ms = (time.perf_counter() - start) * 1000
-        print(f"{ip} {qtype} {domain} {action} {ms:.1f}ms")
+        print(f"{ip} {qtype} {logger.safe(domain)} {action} {ms:.1f}ms")
         logger.log_query(ip, domain, qtype, action, ms)
         if security.is_suspicious(domain):
             logger.log_suspicious(ip, domain)
@@ -149,7 +149,8 @@ def serve_tcp(srv):
 def main():
     logger.setup()
     count = blocklist.load(config.BLOCKLIST_PATH)
-    print(f"Blocklist: {count} domenii")
+    allowed = blocklist.load_whitelist(config.WHITELIST_PATH)
+    print(f"Blocklist: {count} domenii, whitelist: {allowed}")
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind((config.LISTEN_HOST, config.LISTEN_PORT))
     sock.settimeout(1)  # ca Ctrl+C să meargă imediat și pe Windows
