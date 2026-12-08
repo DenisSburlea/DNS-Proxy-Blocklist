@@ -14,3 +14,6 @@ TCP_MAX_MESSAGES = 100 # cate mesaje acceptam pe o singura conexiune
 MAX_TCP_CONNECTIONS = 50 # conexiuni tcp simultane maxime
 DASHBOARD_HOST = os.environ.get("DASHBOARD_HOST", "127.0.0.1")
 DASHBOARD_PORT = int(os.environ.get("DASHBOARD_PORT", "8080"))
+UPSTREAM_DOT = os.environ.get("UPSTREAM_DOT", "0") == "1"   # DNS over TLS către upstream
+UPSTREAM_DOT_PORT = 853
+WHITELIST_PATH = "blocklists/whitelist.txt"

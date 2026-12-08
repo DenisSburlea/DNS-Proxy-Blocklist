@@ -83,3 +83,16 @@ def test_whitelist_for_one_subdomain_only(tmp_path):
     assert blocklist.is_blocked("ok.ads.example.com") is False
     assert blocklist.is_blocked("ads.example.com") is True
     assert blocklist.is_blocked("other.ads.example.com") is True
+
+def test_load_whitelist(tmp_path):
+    f = tmp_path / "whitelist.txt"
+    f.write_text("# comentariu\nOk.Example.com.\n\nfoo.test # inline\n", encoding="utf-8")
+    assert blocklist.load_whitelist(str(f)) == 2
+    assert "ok.example.com" in blocklist.whitelist
+    assert "foo.test" in blocklist.whitelist
+
+
+def test_missing_whitelist_file_is_empty(tmp_path):
+    blocklist.whitelist.add("x.test")
+    assert blocklist.load_whitelist(str(tmp_path / "nu-exista.txt")) == 0
+    assert blocklist.whitelist == set()

@@ -1,0 +1,4 @@
+# Domenii care nu trebuie blocate niciodată, câte unul pe linie.
+# Un domeniu de aici permite și subdomeniile lui.
+# Exemplu (șterge # ca să-l activezi):
+# www.example.com
