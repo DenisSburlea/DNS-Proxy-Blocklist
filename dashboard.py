@@ -20,7 +20,7 @@ def _table(title, label, rows):
         for name, count in rows
     )
     if not body:
-        body = '<tr><td> colspan="2">-</td></tr>'
+        body = '<tr><td colspan="2">-</td></tr>'
     return (
         f"<h2>{html.escape(title)}</h2>"
         f"<table><tr><th>{html.escape(label)}</th><th>Cereri</th></tr>{body}</table>"
