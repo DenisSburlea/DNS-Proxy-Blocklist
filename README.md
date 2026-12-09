@@ -140,7 +140,7 @@ Teste manuale împotriva serverului pornit: `python flood.py`, `python malformed
 
 ## Cum am folosit AI
 
-- **Explicarea structurii proiectului clarificarea detaliilor de arhitectură ale proiectului.**
+- **Explicarea structurii proiectului și clarificarea detaliilor de arhitectură.**
 - **Împărțirea proiectului pe taskuri separate fiecărui membru**  
 - **Code review și găsirea unor eventuale bug-uri** 
 
